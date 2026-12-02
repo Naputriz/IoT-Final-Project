@@ -259,12 +259,17 @@ static void checkNtpSchedule() {
 
     bool trigger = false;
     if (xSemaphoreTake(xStateMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
-        if (gSchedule.enabled &&
-            timeinfo.tm_hour == gSchedule.hour &&
-            timeinfo.tm_min == gSchedule.minute &&
-            gSchedule.lastTriggeredMinute != timeinfo.tm_min) {
-            gSchedule.lastTriggeredMinute = timeinfo.tm_min;
-            trigger = true;
+        if (gSchedule.enabled) {
+            if (timeinfo.tm_hour == gSchedule.hour &&
+                timeinfo.tm_min == gSchedule.minute) {
+                if (gSchedule.lastTriggeredMinute != timeinfo.tm_min) {
+                    gSchedule.lastTriggeredMinute = timeinfo.tm_min;
+                    trigger = true;
+                }
+            } else {
+                // Reset latch once the scheduled minute passes so daily patrols re-trigger
+                gSchedule.lastTriggeredMinute = -1;
+            }
         }
         xSemaphoreGive(xStateMutex);
     }

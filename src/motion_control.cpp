@@ -1,8 +1,10 @@
 #include "motion_control.h"
 
-// LEDC channels for ESP32 Arduino Core < 3.0 compatibility
-static constexpr uint8_t PWM_CH_LEFT  = 0;
-static constexpr uint8_t PWM_CH_RIGHT = 1;
+// LEDC channels for HW-856 (MX1919) 4-pin PWM on IN1-IN4 (ESP32 Arduino Core < 3.0)
+static constexpr uint8_t PWM_CH_IN1 = 0;
+static constexpr uint8_t PWM_CH_IN2 = 1;
+static constexpr uint8_t PWM_CH_IN3 = 2;
+static constexpr uint8_t PWM_CH_IN4 = 3;
 
 enum BypassState : uint8_t {
     BYPASS_NONE = 0,
@@ -40,16 +42,23 @@ static MoveDirection sBypassTurnDir   = DIR_RIGHT;
 static uint32_t sLastObstacleAlertMs  = 0;
 
 // ============================================================================
-// Low-Level L298N Motor Driver
+// Low-Level Motor Driver (HW-856 / MX1919 4-pin PWM + full L298N ENA/ENB compat)
 // ============================================================================
-static void writeMotorPwm(uint8_t leftPwm, uint8_t rightPwm) {
+static void writeMotorPins(uint8_t in1, uint8_t in2, uint8_t in3, uint8_t in4) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-    ledcWrite(PIN_MOTOR_ENA, leftPwm);
-    ledcWrite(PIN_MOTOR_ENB, rightPwm);
+    ledcWrite(PIN_MOTOR_IN1, in1);
+    ledcWrite(PIN_MOTOR_IN2, in2);
+    ledcWrite(PIN_MOTOR_IN3, in3);
+    ledcWrite(PIN_MOTOR_IN4, in4);
 #else
-    ledcWrite(PWM_CH_LEFT, leftPwm);
-    ledcWrite(PWM_CH_RIGHT, rightPwm);
+    ledcWrite(PWM_CH_IN1, in1);
+    ledcWrite(PWM_CH_IN2, in2);
+    ledcWrite(PWM_CH_IN3, in3);
+    ledcWrite(PWM_CH_IN4, in4);
 #endif
+    bool active = (in1 > 0 || in2 > 0 || in3 > 0 || in4 > 0);
+    digitalWrite(PIN_MOTOR_ENA, active ? HIGH : LOW);
+    digitalWrite(PIN_MOTOR_ENB, active ? HIGH : LOW);
 }
 
 static void applyMotorHardware(MoveDirection dir, uint8_t pwm) {
@@ -57,40 +66,20 @@ static void applyMotorHardware(MoveDirection dir, uint8_t pwm) {
 
     switch (dir) {
         case DIR_FORWARD:
-            digitalWrite(PIN_MOTOR_IN1, HIGH);
-            digitalWrite(PIN_MOTOR_IN2, LOW);
-            digitalWrite(PIN_MOTOR_IN3, HIGH);
-            digitalWrite(PIN_MOTOR_IN4, LOW);
-            writeMotorPwm(pwm, pwm);
+            writeMotorPins(pwm, 0, pwm, 0);
             break;
         case DIR_BACKWARD:
-            digitalWrite(PIN_MOTOR_IN1, LOW);
-            digitalWrite(PIN_MOTOR_IN2, HIGH);
-            digitalWrite(PIN_MOTOR_IN3, LOW);
-            digitalWrite(PIN_MOTOR_IN4, HIGH);
-            writeMotorPwm(pwm, pwm);
+            writeMotorPins(0, pwm, 0, pwm);
             break;
         case DIR_LEFT:
-            digitalWrite(PIN_MOTOR_IN1, LOW);
-            digitalWrite(PIN_MOTOR_IN2, HIGH);
-            digitalWrite(PIN_MOTOR_IN3, HIGH);
-            digitalWrite(PIN_MOTOR_IN4, LOW);
-            writeMotorPwm(pwm, pwm);
+            writeMotorPins(0, pwm, pwm, 0);
             break;
         case DIR_RIGHT:
-            digitalWrite(PIN_MOTOR_IN1, HIGH);
-            digitalWrite(PIN_MOTOR_IN2, LOW);
-            digitalWrite(PIN_MOTOR_IN3, LOW);
-            digitalWrite(PIN_MOTOR_IN4, HIGH);
-            writeMotorPwm(pwm, pwm);
+            writeMotorPins(pwm, 0, 0, pwm);
             break;
         case DIR_STOP:
         default:
-            digitalWrite(PIN_MOTOR_IN1, LOW);
-            digitalWrite(PIN_MOTOR_IN2, LOW);
-            digitalWrite(PIN_MOTOR_IN3, LOW);
-            digitalWrite(PIN_MOTOR_IN4, LOW);
-            writeMotorPwm(0, 0);
+            writeMotorPins(0, 0, 0, 0);
             break;
     }
 }
@@ -100,19 +89,25 @@ void stopMotors() {
 }
 
 void motionInit() {
-    pinMode(PIN_MOTOR_IN1, OUTPUT);
-    pinMode(PIN_MOTOR_IN2, OUTPUT);
-    pinMode(PIN_MOTOR_IN3, OUTPUT);
-    pinMode(PIN_MOTOR_IN4, OUTPUT);
+    pinMode(PIN_MOTOR_ENA, OUTPUT);
+    pinMode(PIN_MOTOR_ENB, OUTPUT);
+    digitalWrite(PIN_MOTOR_ENA, LOW);
+    digitalWrite(PIN_MOTOR_ENB, LOW);
 
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-    ledcAttach(PIN_MOTOR_ENA, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
-    ledcAttach(PIN_MOTOR_ENB, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttach(PIN_MOTOR_IN1, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttach(PIN_MOTOR_IN2, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttach(PIN_MOTOR_IN3, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttach(PIN_MOTOR_IN4, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
 #else
-    ledcSetup(PWM_CH_LEFT, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
-    ledcAttachPin(PIN_MOTOR_ENA, PWM_CH_LEFT);
-    ledcSetup(PWM_CH_RIGHT, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
-    ledcAttachPin(PIN_MOTOR_ENB, PWM_CH_RIGHT);
+    ledcSetup(PWM_CH_IN1, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttachPin(PIN_MOTOR_IN1, PWM_CH_IN1);
+    ledcSetup(PWM_CH_IN2, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttachPin(PIN_MOTOR_IN2, PWM_CH_IN2);
+    ledcSetup(PWM_CH_IN3, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttachPin(PIN_MOTOR_IN3, PWM_CH_IN3);
+    ledcSetup(PWM_CH_IN4, MOTOR_PWM_FREQ, MOTOR_PWM_RES_BITS);
+    ledcAttachPin(PIN_MOTOR_IN4, PWM_CH_IN4);
 #endif
 
     stopMotors();

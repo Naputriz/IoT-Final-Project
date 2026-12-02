@@ -4,6 +4,8 @@
 .piolibdeps/
 .clang_complete
 .gcc-flags.json
+wokwi/firmware.bin
+wokwi/firmware.elf
 
 # IDE / Editors
 .vscode/
