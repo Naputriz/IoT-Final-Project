@@ -66,10 +66,10 @@ static void applyMotorHardware(MoveDirection dir, uint8_t pwm) {
 
     switch (dir) {
         case DIR_FORWARD:
-            writeMotorPins(pwm, 0, pwm, 0);
+            writeMotorPins(0, pwm, 0, pwm);
             break;
         case DIR_BACKWARD:
-            writeMotorPins(0, pwm, 0, pwm);
+            writeMotorPins(pwm, 0, pwm, 0);
             break;
         case DIR_LEFT:
             writeMotorPins(0, pwm, pwm, 0);
