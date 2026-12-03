@@ -71,6 +71,19 @@ All pins avoid ESP32 flash pins (`GPIO 6–11`) and boot-strapping pins (`GPIO 0
 
 > **Power Wiring (`HW-856`):** Connect the 2S 18650 battery (`7.4V–8.4V`) to the blue 2-pin screw terminal (`+` top, `-`/`GND` bottom), `MOTOR-A` to the left DC motor, and `MOTOR-B` to the right DC motor. The **ESP32-CAM** is standalone and only connects to its own dedicated `5.0V` LM2596 buck converter.
 
+#### Breadboard Row Mapping (38-Pin ESP32: `5V` on `A30`, `GPIO 6` on `J30`)
+| Side `A–E` Row | Pin | Connection | Side `F–J` Row | Pin | Connection |
+| :---: | :---: | :--- | :---: | :---: | :--- |
+| **Row 30** | `5V0` | LM2596 #1 `VOUT+` (`5.0V`) | **Row 20** | `GPIO 18` | HC-SR04 Front `TRIG` |
+| **Row 26** | `GPIO 13` | `HW-856 IN4` (Right Rev) | **Row 19** | `GPIO 19` | HC-SR04 Left `TRIG` |
+| **Row 25** | `GND` | Common `GND` | **Row 18** | `GND` | Common `GND` |
+| **Row 23** | `GPIO 14` | `HW-856 IN3` (Right Fwd) | **Row 17** | `GPIO 21` | HC-SR04 Right `TRIG` |
+| **Row 22** | `GPIO 27` | `HW-856 IN2` (Left Rev) | **Row 14** | `GPIO 22` | HC-SR04 Right `ECHO` |
+| **Row 21** | `GPIO 26` | `HW-856 IN1` (Left Fwd) | **Row 12** | `GND` | Common `GND` (extra) |
+| **Row 19** | `GPIO 33` | HC-SR501 PIR `OUT` | | | |
+| **Row 17** | `GPIO 35` | HC-SR04 Left `ECHO` | | | |
+| **Row 16** | `GPIO 34` | HC-SR04 Front `ECHO` | | | |
+
 ### FreeRTOS Dual-Core Architecture
 ```mermaid
 flowchart LR

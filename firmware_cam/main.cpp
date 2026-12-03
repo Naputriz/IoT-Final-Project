@@ -231,6 +231,8 @@ void setup() {
     }
 
     // Connect to Wi-Fi
+    WiFi.disconnect(true, true);
+    delay(100);
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false);  // Disable Wi-Fi modem sleep for low-latency MJPEG streaming
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
