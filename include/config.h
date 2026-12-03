@@ -67,13 +67,13 @@
 // - Avoids flash pins GPIO 6-11 and strapping pins GPIO 0, 2, 5, 12, 15
 // - Input-only GPIOs 34 & 35 are used strictly for HC-SR04 ECHO inputs
 // ============================================================================
-// L298N H-Bridge Motor Driver (6 GPIOs)
-#define PIN_MOTOR_ENA       25
-#define PIN_MOTOR_IN1       26  // Left Motor Forward  (Wokwi LED 1)
-#define PIN_MOTOR_IN2       27  // Left Motor Reverse  (Wokwi LED 2)
-#define PIN_MOTOR_IN3       14  // Right Motor Forward (Wokwi LED 3)
-#define PIN_MOTOR_IN4       13  // Right Motor Reverse (Wokwi LED 4)
-#define PIN_MOTOR_ENB       32
+// L298N / HW-856 Motor Driver
+#define PIN_MOTOR_ENA       23  // Unused on HW-856
+#define PIN_MOTOR_IN1       25  // Left Motor Forward  (Row 20 Side A — moved from stuck GPIO 26)
+#define PIN_MOTOR_IN2       27  // Left Motor Reverse  (Row 22 Side A)
+#define PIN_MOTOR_IN3       14  // Right Motor Forward (Row 23 Side A)
+#define PIN_MOTOR_IN4       13  // Right Motor Reverse (Row 26 Side A)
+#define PIN_MOTOR_ENB       32  // Unused on HW-856
 
 // 3x HC-SR04 Ultrasonic Sensors (6 GPIOs)
 #define PIN_US_FRONT_TRIG   18

@@ -118,7 +118,7 @@
     [ "pir1:GND", "esp:GND.1", "black", [] ],
     [ "pir1:OUT", "esp:33", "white", [] ],
 
-    [ "esp:26", "r_lf:1", "green", [] ],
+    [ "esp:25", "r_lf:1", "green", [] ],
     [ "r_lf:2", "led_lf:A", "green", [] ],
     [ "led_lf:C", "esp:GND.1", "black", [] ],
 

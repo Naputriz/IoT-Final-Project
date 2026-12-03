@@ -58,7 +58,7 @@ All pins avoid ESP32 flash pins (`GPIO 6–11`) and boot-strapping pins (`GPIO 0
 
 | Subsystem | Signal | ESP32 GPIO | Direction / Notes |
 | :--- | :--- | :---: | :--- |
-| **Motor Driver (`HW-856` / MX1919)** | `IN1` (`MOTOR-A` Fwd) | `26` | Output (Wokwi Green LED) |
+| **Motor Driver (`HW-856` / MX1919)** | `IN1` (`MOTOR-A` Fwd) | `25` | Output (Wokwi Green LED) |
 | | `IN2` (`MOTOR-A` Rev) | `27` | Output (Wokwi Red LED) |
 | | `IN3` (`MOTOR-B` Fwd) | `14` | Output (Wokwi Blue LED) |
 | | `IN4` (`MOTOR-B` Rev) | `13` | Output (Wokwi Yellow LED) |
@@ -79,7 +79,7 @@ All pins avoid ESP32 flash pins (`GPIO 6–11`) and boot-strapping pins (`GPIO 0
 | **Row 25** | `GND` | Common `GND` | **Row 18** | `GND` | Common `GND` |
 | **Row 23** | `GPIO 14` | `HW-856 IN3` (Right Fwd) | **Row 17** | `GPIO 21` | HC-SR04 Right `TRIG` |
 | **Row 22** | `GPIO 27` | `HW-856 IN2` (Left Rev) | **Row 14** | `GPIO 22` | HC-SR04 Right `ECHO` |
-| **Row 21** | `GPIO 26` | `HW-856 IN1` (Left Fwd) | **Row 12** | `GND` | Common `GND` (extra) |
+| **Row 20** | `GPIO 25` | `HW-856 IN1` (Left Fwd) | **Row 12** | `GND` | Common `GND` (extra) |
 | **Row 19** | `GPIO 33` | HC-SR501 PIR `OUT` | | | |
 | **Row 17** | `GPIO 35` | HC-SR04 Left `ECHO` | | | |
 | **Row 16** | `GPIO 34` | HC-SR04 Front `ECHO` | | | |
