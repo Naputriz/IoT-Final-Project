@@ -1,5 +1,6 @@
 #include "comms_ui.h"
 #include <WiFi.h>
+#include <lwip/dns.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <time.h>
@@ -125,18 +126,30 @@ static void onMqttMessage(char* topic, byte* payload, unsigned int length) {
 static void maintainWiFi() {
     if (WiFi.status() == WL_CONNECTED) {
         if (!sNtpConfigured) {
+            // Force reliable public DNS servers (many Wi-Fi extenders hand out broken DHCP DNS)
+            ip_addr_t dns1, dns2;
+            IP_ADDR4(&dns1, 8, 8, 8, 8);
+            IP_ADDR4(&dns2, 1, 1, 1, 1);
+            dns_setserver(0, &dns1);
+            dns_setserver(1, &dns2);
+
             configTime(GMT_OFFSET_SEC, DAYLIGHT_OFFSET_SEC, NTP_SERVER_1, NTP_SERVER_2);
             sNtpConfigured = true;
-            Serial.printf("[WIFI] Connected! IP: %s\n", WiFi.localIP().toString().c_str());
+            Serial.printf("[WIFI] Connected! IP: %s (GW: %s, DNS: %s)\n",
+                          WiFi.localIP().toString().c_str(),
+                          WiFi.gatewayIP().toString().c_str(),
+                          WiFi.dnsIP().toString().c_str());
         }
         return;
     }
 
+    sNtpConfigured = false;
     uint32_t now = millis();
     if (now - sLastWifiAttemptMs >= 5000) {
         sLastWifiAttemptMs = now;
         Serial.printf("[WIFI] Connecting to %s...\n", WIFI_SSID);
         WiFi.mode(WIFI_STA);
+        WiFi.setSleep(false);
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     }
 }
